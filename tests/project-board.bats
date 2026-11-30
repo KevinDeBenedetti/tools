@@ -508,7 +508,7 @@ $(card 5 "Done" OPEN '[]' "{\"updatedAt\":\"$recent\"}")")
 delivery() {
   jq -nc --argjson ago "$1" --arg event "$2" --arg action "$3" --argjson status "$4" '{
     id: 1, guid: "g", delivered_at: (now - $ago * 60 | floor | todate), redelivery: false,
-    event: $event, action: $action, status_code: $status, status: "x", repository_id: 99}'
+    event: $event, action: $action, status_code: $status, status: "x", repository_id: 31415926}'
 }
 
 report_vars='{"REPORT_REPOSITORY":"owner/dotfiles"}'
@@ -649,7 +649,7 @@ $(delivery 12 issues opened 200)")
   assert_line --regexp '^\| [0-9T:-]+Z \| projects_v2_item \| edited \| 401 \|$'
   refute_output --partial "opened"
   # Public: the deliveries' repository ids or names never reach it.
-  refute_output --partial "99"
+  refute_output --partial "31415926"
   refute_output --partial "owner/"
 }
 
