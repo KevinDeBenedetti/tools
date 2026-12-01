@@ -2,14 +2,14 @@
 name: Project board
 
 # Deploys the Cloudflare Worker that keeps the organization's board and the
-# triage labels in step (docs/config/issue-workflow.md#project-board), when its
-# code changed on main and the whole CI/CD of that commit passed. A Worker
-# deployed by hand fell two commits behind for two days: the labels and the
-# board drifted apart meanwhile.
+# triage labels in step (docs/github/project-board.md), when its code changed
+# on main and the whole CI / CD run of that commit passed. A Worker deployed by
+# hand fell two commits behind for two days: the labels and the board drifted
+# apart meanwhile.
 on:
-  # Runs from the workflow file of main, once CI/CD ends on main.
+  # Runs from the workflow file of main, once CI / CD ends on main.
   workflow_run:
-    workflows: [CI/CD]
+    workflows: ["CI / CD"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
     name: Test and deploy the Worker
     runs-on: ubuntu-latest
     # A manual run deploys main only, whatever changed. Otherwise only a green
-    # CI/CD run of a push to this repository: a fork's pull request from a
+    # CI / CD run of a push to this repository: a fork's pull request from a
     # branch named main also completes a run "on main", and this job holds the
     # Cloudflare token.
     if: >-
@@ -53,7 +53,7 @@ jobs:
       - name: Check the secrets
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/config/issue-workflow.md#project-board)"
+            echo "::error::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/github/project-board.md)"
             exit 1
           fi
 

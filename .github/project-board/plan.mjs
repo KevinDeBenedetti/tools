@@ -1,5 +1,5 @@
 // The mapping between an issue's triage labels and its Stage column on the
-// board, both ways (docs/config/issue-workflow.md#project-board).
+// board, both ways (docs/github/project-board.md).
 
 // Column name → the triage label it stands for. Done has none of its own: a
 // closed issue is there, and so is an open one labelled `done`, finished by an

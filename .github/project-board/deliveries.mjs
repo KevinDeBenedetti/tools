@@ -1,5 +1,5 @@
 // The report of the webhook deliveries the Worker failed
-// (docs/config/issue-workflow.md#project-board): GitHub does not send them
+// (docs/github/project-board.md): GitHub does not send them
 // again, and shows them only on the App's Recent Deliveries page.
 //
 // Run by the hourly schedule: the deliveries that did not get a 2xx answer
