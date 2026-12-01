@@ -2,7 +2,7 @@
 # Tests for the project-board Cloudflare Worker (.github/project-board/), a
 # GitHub App's webhook receiver that keeps the organization's board and the
 # triage labels of every repository in step, both ways
-# (docs/config/issue-workflow.md#project-board). The Worker runs under Node
+# (docs/github/project-board.md). The Worker runs under Node
 # against the fake GitHub of tests/project-board-harness.mjs, which prints one
 # line per call and the token it carried: inst-11 is the App's installation on
 # the account owning the repositories, inst-22 the one on the organization.

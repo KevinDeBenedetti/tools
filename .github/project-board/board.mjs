@@ -1,5 +1,5 @@
 // The two sync directions between the triage labels and the board's Stage
-// column (docs/config/issue-workflow.md#project-board), and the backfill.
+// column (docs/github/project-board.md), and the backfill.
 //
 // Both directions read the issue back from GitHub instead of trusting the
 // delivery, and leave alone what is already in step: that is how they stop

@@ -1,6 +1,6 @@
 // Cloudflare Worker: the webhook receiver of a GitHub App that keeps the
 // organization's board and the triage labels in step, both ways and as they
-// happen (docs/config/issue-workflow.md#project-board):
+// happen (docs/github/project-board.md):
 //
 // - issues (opened, reopened, labeled, unlabeled, closed): the issue is put on
 //   the board, in the column of its labels;

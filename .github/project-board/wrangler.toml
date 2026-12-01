@@ -1,6 +1,6 @@
 # Cloudflare Worker receiving the webhooks of the GitHub App that keeps the
 # organization's board and the triage labels in step
-# (docs/config/issue-workflow.md#project-board).
+# (docs/github/project-board.md).
 # Deploy: `npx wrangler deploy --config .github/project-board/wrangler.toml`.
 # Secrets are never written here: set WEBHOOK_SECRET, GITHUB_APP_ID,
 # GITHUB_APP_PRIVATE_KEY and BOARD_TOKEN with `npx wrangler secret put <name>`.
