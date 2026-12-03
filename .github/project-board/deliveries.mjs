@@ -8,13 +8,18 @@
 // event, action and status of each delivery, never its repository or issue.
 //
 // The time a report stops at is kept in its issue, as an HTML comment: the
-// next one starts there, so a run that did not happen leaves no gap and a
-// failure is never listed twice.
+// next one starts there, six hours back at most, so a run that did not happen
+// leaves no gap and a failure is never listed twice.
 import { appLogin, appPages, installationClient } from "./github.mjs";
 
 export const REPORT_TITLE = "Failed deliveries of the board Worker";
 // The schedule's period: where a report starts when none was made before.
 const WINDOW_MS = 60 * 60e3;
+// How far back a report starts at most. The marker moves only when a report
+// is written, so on a quiet board it stays weeks behind, although every clean
+// run since read those deliveries already. A schedule stopped for longer
+// leaves the failures before the bound unreported.
+const MAX_WINDOW_MS = 6 * WINDOW_MS;
 // GitHub's largest page.
 const PAGE = 100;
 // The pages one run reads at most, the scheduled run sharing one budget of
@@ -68,7 +73,7 @@ export async function reportFailedDeliveries(env, log, now = Date.now()) {
   const last = (await issues(`/repos/${repository}/issues?state=all&creator=${login}&sort=created&direction=desc&per_page=100`))
     .find((issue) => issue.title === REPORT_TITLE && !issue.pull_request);
   const until = reportedUntil(last);
-  const from = Number.isNaN(until) ? now - WINDOW_MS : until;
+  const from = Number.isNaN(until) ? now - WINDOW_MS : Math.max(until, now - MAX_WINDOW_MS);
   const since = `since ${new Date(from).toISOString()}`;
 
   // Newest first: the pages are read until one reaches back before the

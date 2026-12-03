@@ -692,6 +692,29 @@ $(delivery 300 issues reopened 504)")
   assert_line --partial "deliveries: 1 failed since "
 }
 
+@test "a report weeks old starts the window six hours back, not at its marker" {
+  # Every clean run since that report read these pages already: the next one
+  # reads back to the bound only.
+  DELIVERIES=$(jq -sc . <<<"$(delivery 5 issues labeled 500)
+$(delivery 30 issues labeled 200)
+$(delivery 300 issues labeled 200)
+$(delivery 420 issues opened 502)
+$(delivery 600 issues labeled 200)
+$(delivery 900 issues closed 503)")
+  REPORT_ISSUES=$(jq -sc . <<<"$(report 42 open 40000)")
+  export DELIVERIES REPORT_ISSUES DELIVERIES_PAGE=2
+  VARS="$report_vars" reconcile
+  assert_success
+  assert_line "DELIVERIES ?per_page=100&cursor=2 as the App"
+  # The second page reaches back before the bound: the third is not read.
+  refute_line --partial "cursor=4"
+  local comment
+  comment=$(grep '^POST /repos/owner/dotfiles/issues/42/comments ' <<<"$output")
+  [[ "$comment" == *"| issues | labeled | 500 |"* ]] || fail "the failure within the bound is missing: $comment"
+  [[ "$comment" != *"502"* ]] || fail "a failure from before the bound is listed"
+  refute_output --partial "the earliest ones are missing"
+}
+
 @test "pages of deliveries without a failure since the last report, no write" {
   DELIVERIES=$(jq -sc . <<<"$(delivery 5 issues labeled 200)
 $(delivery 6 issues labeled 200)
