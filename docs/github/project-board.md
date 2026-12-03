@@ -177,7 +177,11 @@ some did not get a 2xx answer, it opens one `needs-triage` issue, **Failed
 deliveries of the board Worker**, in `REPORT_REPOSITORY` (`wrangler.toml`),
 or comments on it while it is open. The issue's body keeps where the report
 stopped (a `reported-until` HTML comment), so a run that did not happen
-leaves no gap; without a report yet, the run reads the hour before it. The
+leaves no gap; without a report yet, the run reads the hour before it. That
+point moves only when a report is written, so a run reads six hours back at
+most: on a quiet board the last report is weeks old, and every clean run since
+read those deliveries already. A schedule stopped for longer than six hours
+leaves the failures before that unreported. The
 deliveries are read page by page (100 a page) back to that point, five pages
 at most a run: a report over more of them says that the earliest are missing.
 The report lists the time, event, action and status of each failure, never a

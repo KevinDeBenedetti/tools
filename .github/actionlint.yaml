@@ -1,0 +1,6 @@
+# Not self-hosted: GitHub-hosted labels that actionlint does not know yet
+# (1.7.12 stops at 24.04), so the `runs-on: ubuntu-26.04` jobs pass the
+# runner-label check. Drop once actionlint lists them.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
