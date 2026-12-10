@@ -741,8 +741,18 @@ $(delivery 200 issues labeled 500)")
   run grep -c '^DELIVERIES ' <<<"$output"
   assert_output 5
   VARS="$report_vars" reconcile
-  assert_output --partial "more deliveries than 5 pages since the last report: the earliest ones are missing"
+  assert_output --regexp "more deliveries than 5 pages since [0-9T:.-]+Z: the earliest ones are missing"
   refute_output --partial "502"
+  # A last report older than the bound: the sentence names the start the run
+  # used, six hours back, as its log line does, not the last report's end.
+  REPORT_ISSUES="[$(report 42 open 600)]" VARS="$report_vars" reconcile
+  assert_success
+  local start
+  start=$(grep -o 'more deliveries than 5 pages since [0-9T:.-]*Z' <<<"$output" | sed 's/.* since //')
+  assert_line --regexp "^deliveries: [0-9]+ failed since $start, reported in owner/dotfiles$"
+  run jq -n --arg t "$start" '($t | sub("\\.[0-9]+Z$"; "Z") | fromdate) as $at
+    | $at > now - 6 * 3600 - 60 and $at < now - 6 * 3600 + 60'
+  assert_output true
   # Nothing failed in the pages read: the log says how far that goes.
   DELIVERIES=$(jq -c '.[0].status_code = 200' <<<"$DELIVERIES")
   VARS="$report_vars" reconcile
@@ -771,6 +781,9 @@ $(delivery 200 issues labeled 500)")
   assert_success
   run grep -E '^(PROJECT_OWNER|PROJECT_NUMBER|REPOSITORY_OWNERS|REPORT_REPOSITORY) = ' "$toml"
   assert_equal "${#lines[@]}" 4
+  # The report goes to this repository, where the Worker and its issues live.
+  run grep -E '^REPORT_REPOSITORY = "KevinDeBenedetti/tools"$' "$toml"
+  assert_success
   run grep -E '^[[:space:]]*(WEBHOOK_SECRET|GITHUB_APP_ID|GITHUB_APP_PRIVATE_KEY|BOARD_TOKEN|GITHUB_TOKEN)[[:space:]]*=' "$toml"
   assert_failure
 }
