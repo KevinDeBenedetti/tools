@@ -89,7 +89,7 @@ export async function reportFailedDeliveries(env, log, now = Date.now()) {
   if (!failed.length) return log(`deliveries: 0 failed ${since}${capped ? `, in the ${MAX_PAGES} pages read` : ""}`);
 
   const partial = capped
-    ? `\n\nThere were more deliveries than ${MAX_PAGES} pages since the last report: the earliest ones are missing.` : "";
+    ? `\n\nThere were more deliveries than ${MAX_PAGES} pages ${since}: the earliest ones are missing.` : "";
   if (last?.state === "open") {
     // The comment first: a marker that could not be moved repeats these
     // failures in the next report, it never hides the ones after them.

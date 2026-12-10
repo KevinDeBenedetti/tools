@@ -183,7 +183,12 @@ most: on a quiet board the last report is weeks old, and every clean run since
 read those deliveries already. A schedule stopped for longer than six hours
 leaves the failures before that unreported. The
 deliveries are read page by page (100 a page) back to that point, five pages
-at most a run: a report over more of them says that the earliest are missing.
+at most a run: a report over more of them names the time it started from and
+says that the earliest are missing.
+The last report is looked for in `REPORT_REPOSITORY` only: after the report
+issue moves to another repository, point `REPORT_REPOSITORY` there in the
+same deploy, or the next run opens a new report that starts an hour back,
+and the deliveries since the last one's `reported-until` go unread.
 The report lists the time, event, action and status of each failure, never a
 repository or an issue: that repository is public. The reason is on the
 Recent Deliveries page. Close the issue once the cause is fixed; the next
