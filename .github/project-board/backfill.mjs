@@ -6,15 +6,13 @@
 //
 // The token needs the `project` and `repo` scopes. Running it again is safe:
 // an issue already in its column is left as it is.
-import { readFileSync } from "node:fs";
 import { backfill } from "./board.mjs";
 import { client } from "./github.mjs";
+import { wranglerVar } from "./vars.mjs";
 
-const toml = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8");
-const variable = (name) => new RegExp(`^${name} = "([^"]*)"$`, "m").exec(toml)?.[1];
 const env = {
-  PROJECT_OWNER: variable("PROJECT_OWNER"),
-  PROJECT_NUMBER: variable("PROJECT_NUMBER"),
+  PROJECT_OWNER: wranglerVar("PROJECT_OWNER"),
+  PROJECT_NUMBER: wranglerVar("PROJECT_NUMBER"),
 };
 
 for (const [name, value] of Object.entries(env)) {

@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ScanSecretsService } from "../github/secrets/scan-secrets";
-import { git as runGit } from "./helpers/git";
+import { initRepo, git as runGit } from "./helpers/git";
 
 // Secrets are assembled at runtime so this test file never contains
 // anything that looks like a real credential to scanners.
@@ -23,8 +22,7 @@ let repoPath: string;
 let previousCwd: string;
 
 beforeEach(() => {
-  repoPath = mkdtempSync(join(tmpdir(), "scan-secrets-test-"));
-  git(repoPath, ["init", "-q", "-b", "main"]);
+  repoPath = initRepo("scan-secrets-test-");
   previousCwd = process.cwd();
   process.chdir(repoPath);
 });
