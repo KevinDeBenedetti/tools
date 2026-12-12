@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { rmSync } from "node:fs";
 import { DetectBotsService } from "../github/bot/detect";
-import { git } from "./helpers/git";
+import { git, initRepo } from "./helpers/git";
 
 function commit(repoPath: string, name: string, email: string, message: string): void {
   git(
@@ -29,8 +27,7 @@ let repoPath: string;
 let previousCwd: string;
 
 beforeEach(() => {
-  repoPath = mkdtempSync(join(tmpdir(), "detect-bots-test-"));
-  git(repoPath, ["init", "-q", "-b", "main"]);
+  repoPath = initRepo("detect-bots-test-");
   previousCwd = process.cwd();
   process.chdir(repoPath);
 });

@@ -19,9 +19,12 @@ jobs:
     permissions:
       contents: read
     uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-node.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
-    with:
-      run-link-check: true
-      link-check-paths: 'docs/'
+
+  # Relative links of docs/**/*.md (the workflow's default paths), offline.
+  docs-check:
+    permissions:
+      contents: read
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-docs.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
 
   security:
     needs: [ci]
@@ -31,8 +34,8 @@ jobs:
       contents: read
     uses: KevinDeBenedetti/github-workflows/.github/workflows/security.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
     with:
-      run-node-audit: true
-      run-python-audit: false
+      # OSV-Scanner reads bun.lock itself: it replaces the per-ecosystem audits.
+      run-osv-scan: true
       run-secret-scan: true
       # CodeQL disabled: No TypeScript/JavaScript SAST needed for tools management (use linter + typecheck)
       run-codeql: false
@@ -74,12 +77,15 @@ jobs:
       contents: read
       pull-requests: read
     uses: KevinDeBenedetti/github-workflows/.github/workflows/check-bot-commits.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
+    with:
+      # The scheduled Renovate run of renovate-config commits as the release App.
+      allowed-bots: '["release-please-global[bot]"]'
 
   # Verify only: the docs hub polls this repo's docs/ on a schedule, so no
   # dispatch (and no GitHub App) is needed. client-id is deprecated upstream.
   docs:
     name: Docs
-    needs: [ci, security]
+    needs: [ci, docs-check, security]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read

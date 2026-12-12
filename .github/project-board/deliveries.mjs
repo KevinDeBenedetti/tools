@@ -13,6 +13,9 @@
 import { appLogin, appPages, installationClient } from "./github.mjs";
 
 export const REPORT_TITLE = "Failed deliveries of the board Worker";
+// The error of a report the App cannot write: the scheduled run throws it, and
+// the deploy job's check (checkReport) fails with it.
+const notInstalledMessage = (repository) => `The App is not installed on ${repository}: failed deliveries not reported`;
 // The schedule's period: where a report starts when none was made before.
 const WINDOW_MS = 60 * 60e3;
 // How far back a report starts at most. The marker moves only when a report
@@ -67,7 +70,7 @@ export async function reportFailedDeliveries(env, log, now = Date.now()) {
   if (!next && !deliveries.some(failure)) return log("deliveries: 0 failed");
 
   const issues = await installationClient(env, `/repos/${repository}/installation`);
-  if (!issues) throw new Error(`The App is not installed on ${repository}: failed deliveries not reported`);
+  if (!issues) throw new Error(notInstalledMessage(repository));
   const login = encodeURIComponent(await appLogin(env));
   // The last report, closed or not: it holds where it stopped.
   const last = (await issues(`/repos/${repository}/issues?state=all&creator=${login}&sort=created&direction=desc&per_page=100`))
@@ -109,4 +112,35 @@ export async function reportFailedDeliveries(env, log, now = Date.now()) {
     });
   }
   return log(`deliveries: ${failed.length} failed ${since}, reported in ${repository}`);
+}
+
+// checkReport(env, log): whether the App can write the report in
+// REPORT_REPOSITORY, as the deploy job checks it (report-check.mjs): the
+// scheduled run fails only in the Worker's logs, this check on GitHub (issue
+// 79). 0 when it can, or when no repository is set (the Worker then reports
+// nothing); 1 otherwise. Each line logged is a workflow command of GitHub's.
+export async function checkReport(env, log) {
+  const repository = env.REPORT_REPOSITORY;
+  if (!repository) {
+    log("::notice::REPORT_REPOSITORY is not set: failed deliveries are not reported");
+    return 0;
+  }
+  if (!env.GITHUB_APP_ID || !env.GITHUB_APP_PRIVATE_KEY) {
+    log("::error::Set the BOARD_APP_ID and BOARD_APP_PRIVATE_KEY repository secrets (docs/github/project-board.md)");
+    return 1;
+  }
+  let issues;
+  try {
+    issues = await installationClient(env, `/repos/${repository}/installation`);
+  } catch (error) {
+    // A key GitHub refuses, or no answer: the report could not be written either.
+    log(`::error::Could not check ${repository}: ${error.message ?? error}`);
+    return 1;
+  }
+  if (!issues) {
+    log(`::error::${notInstalledMessage(repository)}`);
+    return 1;
+  }
+  log(`The App is installed on ${repository}: failed deliveries can be reported`);
+  return 0;
 }

@@ -775,6 +775,43 @@ $(delivery 200 issues labeled 500)")
   assert_line "deliveries: REPORT_REPOSITORY is not set, not checked"
 }
 
+# report_check: the deploy job's check that the App can write the report
+# (checkReport, run by report-check.mjs), with the default vars and VARS.
+report_check() {
+  MODE=report-check run node "$DIR/project-board-harness.mjs" "$BOARD"
+}
+
+@test "the report check passes when the App is installed on REPORT_REPOSITORY" {
+  VARS='{"REPORT_REPOSITORY":"owner/reports"}' report_check
+  assert_success
+  assert_line "The App is installed on owner/reports: failed deliveries can be reported"
+}
+
+@test "the report check fails, on GitHub, when the App cannot reach REPORT_REPOSITORY (issue 79)" {
+  VARS='{"REPORT_REPOSITORY":"stranger/reports"}' report_check
+  assert_failure
+  assert_line "::error::The App is not installed on stranger/reports: failed deliveries not reported"
+}
+
+@test "the report check says it checked nothing without REPORT_REPOSITORY" {
+  report_check
+  assert_success
+  assert_line "::notice::REPORT_REPOSITORY is not set: failed deliveries are not reported"
+}
+
+@test "the report check fails with an annotation when GitHub does not answer" {
+  # Not a 404: an error the scheduled run would throw too.
+  INSTALLED='{"owner":"down"}' VARS='{"REPORT_REPOSITORY":"owner/reports"}' report_check
+  assert_failure
+  assert_line --partial "::error::Could not check owner/reports: "
+}
+
+@test "the report check fails and names the secrets when they are missing" {
+  VARS='{"REPORT_REPOSITORY":"owner/reports","GITHUB_APP_ID":""}' report_check
+  assert_failure
+  assert_line --partial "::error::Set the BOARD_APP_ID and BOARD_APP_PRIVATE_KEY"
+}
+
 @test "the Worker's config names the board, and holds no secret" {
   local toml="$BOARD/wrangler.toml"
   run grep -E '^main = "worker.mjs"$' "$toml"
