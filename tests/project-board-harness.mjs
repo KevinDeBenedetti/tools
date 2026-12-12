@@ -1,7 +1,8 @@
 // Runs the project-board Worker (.github/project-board/) against a fake
 // GitHub, for tests/project-board.bats. Prints one line per API call, then
 // the result: "=> <status> <text>" for a webhook delivery (MODE=deliver, the
-// default), or the backfill's own lines (MODE=backfill).
+// default), or the backfill's own lines (MODE=backfill), or the deploy job's
+// report check (MODE=report-check), with its exit code.
 //
 // The fake GitHub checks the App's JWT before it issues an installation
 // token ("inst-<id>"), and logs which token each call used.
@@ -12,7 +13,8 @@
 //   METHOD           the request's method (default POST)
 //   KEY_FORMAT       pkcs8 (default) or pkcs1: how the App's key is stored
 //   VARS             JSON merged over the Worker's default vars
-//   INSTALLED        JSON map: account login → installation id
+//   INSTALLED        JSON map: account login → installation id, or "down"
+//                    for an installation lookup GitHub answers with a 503
 //   ITEM             the project item, for an item query
 //   HIDDEN_ITEM      null or error: what an App token gets instead of the
 //                    item's issue, as for a private issue of another account;
@@ -99,6 +101,7 @@ globalThis.fetch = async (input, init = {}) => {
       (match = /^\/repos\/([^/]+)\/[^/]+\/installation$/.exec(url.pathname))) {
     verifyJwt(token);
     const id = installed[match[1]];
+    if (id === "down") return Response.json({ message: "Service Unavailable" }, { status: 503 });
     return id ? Response.json({ id }) : notFound();
   }
   if (url.pathname === "/app/hook/deliveries") {
@@ -210,6 +213,9 @@ if (process.env.MODE === "scheduled") {
   const pending = [];
   await worker.scheduled({ cron: "test", scheduledTime: Date.now() }, env, { waitUntil: (p) => pending.push(p) });
   await Promise.all(pending);
+} else if (process.env.MODE === "report-check") {
+  const { checkReport } = await load("deliveries.mjs");
+  process.exitCode = await checkReport(env, (line) => console.log(line));
 } else if (process.env.MODE === "backfill") {
   const { client } = await load("github.mjs");
   const { backfill } = await load("board.mjs");

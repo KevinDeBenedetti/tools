@@ -82,3 +82,12 @@ jobs:
       - name: Deploy
         if: steps.changed.outputs.decision != 'skip'
         run: npx --yes wrangler@4.168.0 deploy --config .github/project-board/wrangler.toml --var "VERSION:$HEAD_SHA"
+
+      # The hourly report of failed deliveries fails only in the Worker's logs:
+      # a REPORT_REPOSITORY the App cannot write fails this run instead, after
+      # each push that passed CI, deployed or not (report-check.mjs).
+      - name: Check the App can write the failed-deliveries report
+        env:
+          BOARD_APP_ID: ${{ secrets.BOARD_APP_ID }}
+          BOARD_APP_PRIVATE_KEY: ${{ secrets.BOARD_APP_PRIVATE_KEY }}
+        run: node .github/project-board/report-check.mjs

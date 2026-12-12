@@ -124,8 +124,7 @@ Once, for all repositories:
    read and write all your repositories: give it an expiry, and replace it
    before then.
 
-   Then delete `app-key.pem` and the downloaded key: Cloudflare holds the
-   only copy needed.
+   Keep `app-key.pem` for step 6, then delete it and the downloaded key.
 5. Install the App on the organization and on your account (**All
    repositories**, so new ones are covered).
 6. Let CI deploy the Worker from then on: create a Cloudflare API token from
@@ -139,6 +138,17 @@ Once, for all repositories:
    ```sh
    gh secret set CLOUDFLARE_API_TOKEN --repo KevinDeBenedetti/tools
    gh secret set CLOUDFLARE_ACCOUNT_ID --repo KevinDeBenedetti/tools
+   ```
+
+   The deploy job also checks, from GitHub, that the App can write the report
+   of failed deliveries in `REPORT_REPOSITORY`
+   (`.github/project-board/report-check.mjs`): it needs the App's ID and the
+   same PKCS#8 key as the Worker, under names GitHub accepts (a secret name
+   cannot start with `GITHUB_`):
+
+   ```sh
+   gh secret set BOARD_APP_ID --repo KevinDeBenedetti/tools
+   gh secret set BOARD_APP_PRIVATE_KEY --repo KevinDeBenedetti/tools < app-key.pem
    ```
 
    `.github/workflows/project-board.yml` then deploys the Worker once the
@@ -185,6 +195,9 @@ leaves the failures before that unreported. The
 deliveries are read page by page (100 a page) back to that point, five pages
 at most a run: a report over more of them names the time it started from and
 says that the earliest are missing.
+A `REPORT_REPOSITORY` the App is not installed on stops the reports with an
+error in the Worker's logs only, so the deploy workflow checks it too: its
+last step fails, naming the repository, after every push that passed CI.
 The last report is looked for in `REPORT_REPOSITORY` only: after the report
 issue moves to another repository, point `REPORT_REPOSITORY` there in the
 same deploy, or the next run opens a new report that starts an hour back,
