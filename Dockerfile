@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 #
 # The tools web UI, containerised.
 #
@@ -12,7 +12,7 @@
 # CLI entrypoint, while the front-end is bundled by Bun.serve from the HTML
 # import at request time.
 
-FROM oven/bun:1-alpine AS base
+FROM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS base
 WORKDIR /app
 # Bound to every interface *inside the container* — a process on 127.0.0.1 there
 # is unreachable from the host. The compose file is what keeps the published
