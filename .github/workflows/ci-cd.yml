@@ -18,13 +18,13 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-node.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-node.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
 
   # Relative links of docs/**/*.md (the workflow's default paths), offline.
   docs-check:
     permissions:
       contents: read
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-docs.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-docs.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
 
   security:
     needs: [ci]
@@ -32,7 +32,7 @@ jobs:
       security-events: write
       actions: read
       contents: read
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/security.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/security.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
     with:
       # OSV-Scanner reads bun.lock itself: it replaces the per-ecosystem audits.
       run-osv-scan: true
@@ -76,7 +76,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/check-bot-commits.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/check-bot-commits.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
     with:
       # The scheduled Renovate run of renovate-config commits as the release App.
       allowed-bots: '["release-please-global[bot]"]'
@@ -89,4 +89,4 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/cd-docs.yml@a1639087895b53759275161acf91a2571a50ca62 # v0.57.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/cd-docs.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
